@@ -1,0 +1,1347 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Burn Fluid Calculator — Baxter & Pediatric</title>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@300;400;500;600;700&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --navy:    #0a1628;
+      --blue:    #1a56db;
+      --blue-md: #2563eb;
+      --blue-lt: #3b82f6;
+      --sky:     #e8f0fe;
+      --sky-dk:  #c7d9fd;
+      --white:   #ffffff;
+      --gray-50: #f8fafc;
+      --gray-100:#f1f5f9;
+      --gray-200:#e2e8f0;
+      --gray-400:#94a3b8;
+      --gray-600:#475569;
+      --gray-800:#1e293b;
+      --green:   #059669;
+      --green-lt:#d1fae5;
+      --amber:   #d97706;
+      --amber-lt:#fef3c7;
+      --red:     #dc2626;
+      --red-lt:  #fee2e2;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'DM Sans', sans-serif;
+      background: var(--gray-50);
+      color: var(--gray-800);
+      min-height: 100vh;
+    }
+
+    /* ── HEADER ── */
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #0f2652 60%, #163170 100%);
+      padding: 0;
+      position: relative;
+      overflow: hidden;
+    }
+
+    header::before {
+      content: '';
+      position: absolute;
+      inset: 0;
+      background:
+        radial-gradient(ellipse 60% 80% at 80% -10%, rgba(59,130,246,0.18) 0%, transparent 60%),
+        radial-gradient(ellipse 40% 60% at -10% 80%, rgba(26,86,219,0.15) 0%, transparent 60%);
+      pointer-events: none;
+    }
+
+    .header-inner {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 36px 24px 30px;
+      position: relative;
+    }
+
+    .header-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      background: rgba(255,255,255,0.1);
+      border: 1px solid rgba(255,255,255,0.18);
+      border-radius: 50px;
+      padding: 5px 14px;
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.85);
+      letter-spacing: 0.6px;
+      text-transform: uppercase;
+      margin-bottom: 14px;
+    }
+
+    .header-pill::before {
+      content: '';
+      width: 7px; height: 7px;
+      border-radius: 50%;
+      background: #34d399;
+      box-shadow: 0 0 8px #34d399;
+    }
+
+    header h1 {
+      font-size: clamp(20px, 4vw, 26px);
+      font-weight: 700;
+      color: #fff;
+      line-height: 1.3;
+      letter-spacing: -0.3px;
+    }
+
+    header p {
+      margin-top: 8px;
+      font-size: 13.5px;
+      color: rgba(255,255,255,0.65);
+      font-weight: 400;
+    }
+
+    /* ── TAB SWITCHER ── */
+    .tab-wrap {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 0 24px;
+      position: relative;
+      bottom: -1px;
+      display: flex;
+      gap: 4px;
+    }
+
+    .tab {
+      padding: 12px 24px;
+      font-size: 13.5px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.6);
+      cursor: pointer;
+      border-radius: 12px 12px 0 0;
+      border: 1px solid transparent;
+      border-bottom: none;
+      transition: all 0.2s;
+      user-select: none;
+    }
+
+    .tab:hover { color: rgba(255,255,255,0.9); }
+
+    .tab.active {
+      background: var(--gray-50);
+      color: var(--blue);
+      border-color: var(--gray-200);
+      border-bottom-color: var(--gray-50);
+    }
+
+    /* ── MAIN ── */
+    main {
+      max-width: 900px;
+      margin: 0 auto;
+      padding: 28px 24px 60px;
+    }
+
+    .panel { display: none; }
+    .panel.active { display: block; }
+
+    /* ── SECTION GRID ── */
+    .section-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 20px;
+    }
+
+    @media (max-width: 700px) {
+      .section-grid { grid-template-columns: 1fr; }
+    }
+
+    /* ── CARD ── */
+    .card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05), 0 4px 20px rgba(0,0,0,0.04);
+    }
+
+    .card-head {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .card-icon {
+      width: 36px; height: 36px;
+      border-radius: 10px;
+      background: var(--sky);
+      display: flex; align-items: center; justify-content: center;
+      font-size: 17px;
+      flex-shrink: 0;
+    }
+
+    .card-head h2 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    .card-head span {
+      font-size: 11px;
+      font-weight: 600;
+      color: var(--blue);
+      background: var(--sky);
+      border: 1px solid var(--sky-dk);
+      border-radius: 50px;
+      padding: 3px 10px;
+      margin-left: auto;
+      letter-spacing: 0.4px;
+      text-transform: uppercase;
+    }
+
+    /* ── FIELD ── */
+    .field { margin-bottom: 16px; }
+
+    .field label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 600;
+      color: var(--gray-600);
+      margin-bottom: 7px;
+      letter-spacing: 0.3px;
+    }
+
+    .input-wrap {
+      position: relative;
+    }
+
+    .input-wrap input {
+      width: 100%;
+      padding: 12px 48px 12px 14px;
+      border: 1.5px solid var(--gray-200);
+      border-radius: 10px;
+      font-size: 16px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 500;
+      color: var(--gray-800);
+      background: var(--gray-50);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s, background 0.2s;
+    }
+
+    .input-wrap input:focus {
+      border-color: var(--blue-lt);
+      background: var(--white);
+      box-shadow: 0 0 0 4px rgba(59,130,246,0.12);
+    }
+
+    .input-unit {
+      position: absolute;
+      right: 14px;
+      top: 50%;
+      transform: translateY(-50%);
+      font-size: 12px;
+      font-weight: 600;
+      color: var(--gray-400);
+      pointer-events: none;
+    }
+
+    /* ── FORMULA NOTE ── */
+    .formula-box {
+      background: var(--sky);
+      border: 1px solid var(--sky-dk);
+      border-radius: 12px;
+      padding: 14px;
+      margin-top: 4px;
+    }
+
+    .formula-box .formula-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .formula-box p {
+      font-size: 12.5px;
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+
+    .formula-box code {
+      font-family: 'DM Mono', monospace;
+      font-size: 12px;
+      background: rgba(255,255,255,0.7);
+      padding: 2px 6px;
+      border-radius: 5px;
+      color: var(--blue);
+      font-weight: 500;
+    }
+
+    /* ── BUTTONS ── */
+    .btn-row {
+      display: flex;
+      gap: 10px;
+      margin-top: 20px;
+    }
+
+    .btn {
+      flex: 1;
+      padding: 13px;
+      border: none;
+      border-radius: 10px;
+      font-size: 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-weight: 700;
+      cursor: pointer;
+      transition: all 0.18s;
+      letter-spacing: 0.2px;
+    }
+
+    .btn-primary {
+      background: var(--blue-md);
+      color: white;
+      box-shadow: 0 2px 8px rgba(37,99,235,0.25);
+    }
+
+    .btn-primary:hover {
+      background: var(--blue);
+      box-shadow: 0 4px 14px rgba(37,99,235,0.35);
+      transform: translateY(-1px);
+    }
+
+    .btn-primary:active { transform: translateY(0); }
+
+    .btn-ghost {
+      background: var(--gray-100);
+      color: var(--gray-600);
+    }
+
+    .btn-ghost:hover { background: var(--gray-200); }
+
+    /* ── ALERTS ── */
+    .alert {
+      display: none;
+      padding: 11px 14px;
+      border-radius: 10px;
+      font-size: 13px;
+      font-weight: 500;
+      margin-top: 12px;
+      line-height: 1.5;
+    }
+
+    .alert-error { background: var(--red-lt); color: var(--red); border: 1px solid #fca5a5; }
+    .alert-warn  { background: var(--amber-lt); color: var(--amber); border: 1px solid #fcd34d; }
+
+    /* ── RESULT ── */
+    .result-card {
+      background: var(--white);
+      border: 1px solid var(--gray-200);
+      border-radius: 16px;
+      padding: 24px;
+      box-shadow: 0 1px 4px rgba(0,0,0,0.05), 0 4px 20px rgba(0,0,0,0.04);
+      animation: slideUp 0.3s ease;
+    }
+
+    @keyframes slideUp {
+      from { opacity: 0; transform: translateY(12px); }
+      to   { opacity: 1; transform: translateY(0); }
+    }
+
+    .result-header {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 20px;
+      padding-bottom: 16px;
+      border-bottom: 1px solid var(--gray-100);
+    }
+
+    .result-header .icon {
+      width: 36px; height: 36px;
+      background: var(--green-lt);
+      border-radius: 10px;
+      display: flex; align-items: center; justify-content: center;
+      font-size: 18px;
+    }
+
+    .result-header h3 {
+      font-size: 15px;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    .result-header .tag {
+      margin-left: auto;
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      background: var(--green-lt);
+      border: 1px solid #a7f3d0;
+      border-radius: 50px;
+      padding: 3px 10px;
+      text-transform: uppercase;
+      letter-spacing: 0.4px;
+    }
+
+    /* Total hero */
+    .total-hero {
+      background: linear-gradient(135deg, var(--navy) 0%, #163170 100%);
+      border-radius: 14px;
+      padding: 20px 22px;
+      margin-bottom: 16px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+
+    .total-hero .th-label {
+      font-size: 11.5px;
+      font-weight: 600;
+      color: rgba(255,255,255,0.6);
+      letter-spacing: 0.5px;
+      text-transform: uppercase;
+      margin-bottom: 4px;
+    }
+
+    .total-hero .th-value {
+      font-size: clamp(22px, 5vw, 30px);
+      font-weight: 700;
+      color: #fff;
+      font-family: 'DM Mono', monospace;
+      letter-spacing: -1px;
+    }
+
+    .total-hero .th-sub {
+      font-size: 13px;
+      color: rgba(255,255,255,0.55);
+      margin-top: 3px;
+    }
+
+    .total-hero .th-rate {
+      text-align: right;
+    }
+
+    .total-hero .th-rate .rate-val {
+      font-size: 18px;
+      font-weight: 700;
+      color: #93c5fd;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .total-hero .th-rate .rate-label {
+      font-size: 11px;
+      color: rgba(255,255,255,0.5);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+    }
+
+    /* Distribution grid */
+    .dist-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+
+    @media (max-width: 500px) { .dist-grid { grid-template-columns: 1fr; } }
+
+    .dist-item {
+      border: 1.5px solid var(--gray-200);
+      border-radius: 12px;
+      padding: 16px;
+      background: var(--gray-50);
+    }
+
+    .dist-item .di-label {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--gray-400);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .dist-item .di-value {
+      font-size: 20px;
+      font-weight: 700;
+      color: var(--gray-800);
+      font-family: 'DM Mono', monospace;
+    }
+
+    .dist-item .di-sub {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-top: 5px;
+      line-height: 1.5;
+    }
+
+    .dist-item .di-rate {
+      display: inline-block;
+      margin-top: 8px;
+      font-size: 13px;
+      font-weight: 700;
+      color: var(--blue);
+      background: var(--sky);
+      border-radius: 6px;
+      padding: 3px 8px;
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* Pediatric extra: maintenance */
+    .maint-box {
+      border: 1.5px solid #a7f3d0;
+      background: #f0fdf4;
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 16px;
+    }
+
+    .maint-box .mb-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--green);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 10px;
+    }
+
+    .maint-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 8px;
+    }
+
+    @media (max-width: 500px) { .maint-grid { grid-template-columns: 1fr 1fr; } }
+
+    .maint-item {
+      background: white;
+      border-radius: 8px;
+      padding: 10px;
+      border: 1px solid #d1fae5;
+    }
+
+    .maint-item .mi-label {
+      font-size: 10.5px;
+      color: var(--green);
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .maint-item .mi-val {
+      font-size: 14px;
+      font-weight: 700;
+      color: var(--gray-800);
+      font-family: 'DM Mono', monospace;
+    }
+
+    /* Clinical note */
+    .clinical-note {
+      background: var(--sky);
+      border: 1px solid var(--sky-dk);
+      border-radius: 10px;
+      padding: 12px 14px;
+      font-size: 12.5px;
+      color: var(--gray-600);
+      line-height: 1.6;
+    }
+
+    .clinical-note strong { color: var(--blue); }
+
+    /* ── TIME INPUT ── */
+    .input-wrap input[type="time"] {
+      padding: 12px 14px;
+      font-family: 'DM Mono', monospace;
+      font-size: 16px;
+      letter-spacing: 1px;
+    }
+
+    .field-optional {
+      font-size: 11px;
+      font-weight: 500;
+      color: var(--gray-400);
+      margin-left: 6px;
+      font-style: italic;
+    }
+
+    /* ── TIMELINE BOX ── */
+    .timeline-box {
+      border: 1.5px solid #bfdbfe;
+      background: linear-gradient(135deg, #eff6ff 0%, #f0f9ff 100%);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .timeline-box .tl-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: var(--blue);
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .timeline-steps {
+      display: flex;
+      flex-direction: column;
+      gap: 0;
+    }
+
+    .tl-step {
+      display: flex;
+      align-items: stretch;
+      gap: 12px;
+    }
+
+    .tl-line-col {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      width: 28px;
+      flex-shrink: 0;
+    }
+
+    .tl-dot {
+      width: 28px;
+      height: 28px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 13px;
+      flex-shrink: 0;
+      font-weight: 700;
+    }
+
+    .tl-dot.start  { background: #fee2e2; color: #dc2626; border: 2px solid #fca5a5; }
+    .tl-dot.mid    { background: #fef3c7; color: #d97706; border: 2px solid #fcd34d; }
+    .tl-dot.end    { background: #d1fae5; color: #059669; border: 2px solid #6ee7b7; }
+
+    .tl-connector {
+      flex: 1;
+      width: 2px;
+      background: var(--gray-200);
+      margin: 2px auto;
+      min-height: 20px;
+    }
+
+    .tl-content {
+      flex: 1;
+      padding-bottom: 16px;
+    }
+
+    .tl-step:last-child .tl-content { padding-bottom: 0; }
+
+    .tl-time {
+      font-family: 'DM Mono', monospace;
+      font-size: 16px;
+      font-weight: 700;
+      color: var(--gray-800);
+    }
+
+    .tl-desc {
+      font-size: 12px;
+      color: var(--gray-400);
+      margin-top: 2px;
+      line-height: 1.5;
+    }
+
+    .tl-badge {
+      display: inline-block;
+      margin-top: 5px;
+      font-size: 11.5px;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 6px;
+    }
+
+    .tl-badge.red    { background: #fee2e2; color: #dc2626; }
+    .tl-badge.amber  { background: #fef3c7; color: #d97706; }
+    .tl-badge.green  { background: #d1fae5; color: #059669; }
+
+    /* ── ADJUSTED RATE BOX ── */
+    .adj-box {
+      border: 2px solid #f59e0b;
+      background: linear-gradient(135deg, #fffbeb 0%, #fef3c7 100%);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+    }
+
+    .adj-box .adj-title {
+      font-size: 11px;
+      font-weight: 700;
+      color: #92400e;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 12px;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .adj-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr 1fr;
+      gap: 8px;
+    }
+
+    @media (max-width: 500px) { .adj-grid { grid-template-columns: 1fr 1fr; } }
+
+    .adj-item {
+      background: white;
+      border-radius: 8px;
+      padding: 10px 12px;
+      border: 1px solid #fcd34d;
+    }
+
+    .adj-item .ai-label {
+      font-size: 10.5px;
+      color: #92400e;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .adj-item .ai-val {
+      font-size: 15px;
+      font-weight: 700;
+      color: #78350f;
+      font-family: 'DM Mono', monospace;
+    }
+
+    .adj-item.highlight {
+      background: #f59e0b;
+      border-color: #d97706;
+    }
+
+    .adj-item.highlight .ai-label { color: #fff8e1; }
+    .adj-item.highlight .ai-val   { color: #fff; font-size: 17px; }
+
+    /* Divider */
+    .divider { height: 1px; background: var(--gray-100); margin: 20px 0; }
+
+    /* Placeholder */
+    .placeholder {
+      border: 2px dashed var(--gray-200);
+      border-radius: 16px;
+      padding: 36px 24px;
+      text-align: center;
+    }
+
+    .placeholder .ph-icon { font-size: 36px; margin-bottom: 12px; }
+
+    .placeholder p {
+      font-size: 13.5px;
+      color: var(--gray-400);
+      line-height: 1.6;
+    }
+
+    /* Footer */
+    footer {
+      background: var(--white);
+      border-top: 1px solid var(--gray-200);
+      padding: 18px 24px;
+      text-align: center;
+      font-size: 12px;
+      color: var(--gray-400);
+      line-height: 1.7;
+    }
+
+    footer strong { color: var(--gray-600); }
+  </style>
+</head>
+<body>
+
+<header>
+  <div class="header-inner">
+    <div class="header-pill">Kalkulator Klinis • Luka Bakar</div>
+    <h1>Burn Fluid Resuscitation Calculator</h1>
+    <p>Rumus Baxter/Parkland (Dewasa) &amp; Modified Parkland Pediatric (Anak)</p>
+  </div>
+  <div class="tab-wrap">
+    <div class="tab active" id="tab-dewasa" onclick="switchTab('dewasa')">👨‍⚕️ Dewasa</div>
+    <div class="tab" id="tab-anak" onclick="switchTab('anak')">🧒 Anak</div>
+  </div>
+</header>
+
+<main>
+
+  <!-- ═══════ PANEL DEWASA ═══════ -->
+  <div class="panel active" id="panel-dewasa">
+    <div class="section-grid">
+
+      <!-- INPUT -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon">📋</div>
+          <h2>Data Pasien</h2>
+          <span>Dewasa</span>
+        </div>
+
+        <div class="field">
+          <label>Berat Badan</label>
+          <div class="input-wrap">
+            <input type="number" id="d-bb" placeholder="Contoh: 60" min="1">
+            <span class="input-unit">kg</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Luas Luka Bakar (%TBSA)</label>
+          <div class="input-wrap">
+            <input type="number" id="d-tbsa" placeholder="Contoh: 30" min="1" max="100">
+            <span class="input-unit">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Jam Kejadian <span class="field-optional">opsional</span></label>
+          <div class="input-wrap">
+            <input type="time" id="d-jam">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Jam Datang ke RS <span class="field-optional">opsional — ml/jam 8 jam disesuaikan</span></label>
+          <div class="input-wrap">
+            <input type="time" id="d-jam-datang">
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-title">Rumus Baxter / Parkland</div>
+          <p>
+            Total 24 jam = <code>4 ml × BB × %TBSA</code><br>
+            • <strong>50%</strong> dalam 8 jam pertama<br>
+            • <strong>50%</strong> dalam 16 jam berikutnya<br>
+            Cairan: <strong>Ringer Laktat (RL)</strong>
+          </p>
+        </div>
+
+        <div class="alert alert-error" id="d-err"></div>
+        <div class="alert alert-warn" id="d-warn"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="hitungDewasa()">Hitung</button>
+          <button class="btn btn-ghost" onclick="resetDewasa()">Reset</button>
+        </div>
+      </div>
+
+      <!-- OUTPUT -->
+      <div id="d-output">
+        <div class="placeholder">
+          <div class="ph-icon">💧</div>
+          <p>Masukkan <strong>berat badan</strong> dan <strong>%TBSA</strong>, lalu klik <strong>Hitung</strong> untuk melihat hasil resusitasi cairan.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+  <!-- ═══════ PANEL ANAK ═══════ -->
+  <div class="panel" id="panel-anak">
+    <div class="section-grid">
+
+      <!-- INPUT -->
+      <div class="card">
+        <div class="card-head">
+          <div class="card-icon">🧒</div>
+          <h2>Data Pasien</h2>
+          <span>Anak</span>
+        </div>
+
+        <div class="field">
+          <label>Berat Badan</label>
+          <div class="input-wrap">
+            <input type="number" id="a-bb" placeholder="Contoh: 20" min="1">
+            <span class="input-unit">kg</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Luas Luka Bakar (%TBSA)</label>
+          <div class="input-wrap">
+            <input type="number" id="a-tbsa" placeholder="Contoh: 20" min="1" max="100">
+            <span class="input-unit">%</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Usia Anak</label>
+          <div class="input-wrap">
+            <input type="number" id="a-usia" placeholder="Contoh: 5" min="0" max="17">
+            <span class="input-unit">thn</span>
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Jam Kejadian <span class="field-optional">opsional</span></label>
+          <div class="input-wrap">
+            <input type="time" id="a-jam">
+          </div>
+        </div>
+
+        <div class="field">
+          <label>Jam Datang ke RS <span class="field-optional">opsional — ml/jam 8 jam disesuaikan</span></label>
+          <div class="input-wrap">
+            <input type="time" id="a-jam-datang">
+          </div>
+        </div>
+
+        <div class="formula-box">
+          <div class="formula-title">Modified Parkland Pediatric</div>
+          <p>
+            Cairan resusitasi = <code>3 ml × BB × %TBSA</code><br>
+            + Cairan maintenance (Holiday-Segar):<br>
+            • <code>100 ml/kg</code> untuk 10 kg pertama<br>
+            • <code>50 ml/kg</code> untuk 10 kg kedua<br>
+            • <code>20 ml/kg</code> untuk sisa BB<br>
+            Distribusi sama: 50% (8 jam) + 50% (16 jam)
+          </p>
+        </div>
+
+        <div class="alert alert-error" id="a-err"></div>
+        <div class="alert alert-warn" id="a-warn"></div>
+
+        <div class="btn-row">
+          <button class="btn btn-primary" onclick="hitungAnak()">Hitung</button>
+          <button class="btn btn-ghost" onclick="resetAnak()">Reset</button>
+        </div>
+      </div>
+
+      <!-- OUTPUT -->
+      <div id="a-output">
+        <div class="placeholder">
+          <div class="ph-icon">💧</div>
+          <p>Masukkan <strong>berat badan</strong>, <strong>%TBSA</strong>, dan <strong>usia</strong>, lalu klik <strong>Hitung</strong>.</p>
+        </div>
+      </div>
+
+    </div>
+  </div>
+
+</main>
+
+<footer>
+  <strong>Kalkulator ini hanya alat bantu klinis.</strong><br>
+  Selalu evaluasi kondisi klinis, output urin (target 0.5–1 ml/kg/jam dewasa; 1 ml/kg/jam anak), dan hemodinamik pasien.<br>
+  Titrasi cairan sesuai respons klinis.
+</footer>
+
+<script>
+  // ── TAB ──
+  function switchTab(id) {
+    document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(p => p.classList.remove('active'));
+    document.getElementById('tab-' + id).classList.add('active');
+    document.getElementById('panel-' + id).classList.add('active');
+  }
+
+  // ── UTILS ──
+  function fmt(n) { return Math.round(n).toLocaleString('id-ID'); }
+  function fmtL(n) { return (n / 1000).toFixed(2); }
+  function showAlert(id, msg) { let el = document.getElementById(id); el.style.display = 'block'; el.textContent = msg; }
+  function hideAlert(id)      { let el = document.getElementById(id); el.style.display = 'none'; el.textContent = ''; }
+
+  // ── TIME UTILS ──
+  function timeToMin(str) {
+    const [h, m] = str.split(':').map(Number);
+    return h * 60 + m;
+  }
+
+  function addHours(timeStr, hours) {
+    const [h, m] = timeStr.split(':').map(Number);
+    const total = h * 60 + m + hours * 60;
+    const rh = Math.floor(total / 60) % 24;
+    const rm = total % 60;
+    const nextDay = Math.floor(total / 60) >= 24;
+    return {
+      str: `${String(rh).padStart(2,'0')}:${String(rm).padStart(2,'0')}`,
+      nextDay
+    };
+  }
+
+  // ── HITUNG SISA WAKTU & ML/JAM ADJUSTED ──
+  // f8 = volume 8 jam pertama (ml)
+  // jamKejadian, jamDatang = string "HH:MM"
+  // returns null jika tidak bisa dihitung
+  function calcAdjusted(f8, jamKejadian, jamDatang) {
+    if (!jamKejadian || !jamDatang) return null;
+
+    const mKejadian = timeToMin(jamKejadian);
+    const mDatang   = timeToMin(jamDatang);
+
+    // Selisih menit dari kejadian ke datang (boleh lintas tengah malam)
+    let sudahBerlalu = mDatang - mKejadian;
+    if (sudahBerlalu < 0) sudahBerlalu += 24 * 60; // lewat tengah malam
+
+    const sudahBerlaluJam = sudahBerlalu / 60;
+
+    // Jika pasien datang sudah melewati 8 jam pertama
+    if (sudahBerlaluJam >= 8) return { terlambat: true, sudahBerlaluJam };
+
+    const sisaWaktu8Jam = 8 - sudahBerlaluJam;             // jam
+    const rateAdjusted  = f8 / sisaWaktu8Jam;              // ml/jam dari jam datang
+
+    return {
+      terlambat: false,
+      sudahBerlaluJam,
+      sisaWaktu8Jam,
+      rateAdjusted
+    };
+  }
+
+  function buildAdjBox(adj, f8) {
+    if (!adj) return '';
+    if (adj.terlambat) {
+      return `
+        <div class="adj-box" style="border-color:#dc2626; background:linear-gradient(135deg,#fff5f5,#fee2e2);">
+          <div class="adj-title" style="color:#991b1b;">⚠️ Perhatian — 8 Jam Pertama Sudah Terlewat</div>
+          <p style="font-size:13px; color:#7f1d1d; line-height:1.6;">
+            Pasien tiba <strong>${adj.sudahBerlaluJam.toFixed(1)} jam</strong> setelah kejadian — melewati batas 8 jam pertama.
+            Lanjutkan dengan fase 16 jam berikutnya. Evaluasi klinis segera.
+          </p>
+        </div>`;
+    }
+    return `
+      <div class="adj-box">
+        <div class="adj-title">⚡ Penyesuaian ml/jam — Berdasarkan Jam Datang</div>
+        <div class="adj-grid">
+          <div class="adj-item">
+            <div class="ai-label">Sudah berlalu sejak kejadian</div>
+            <div class="ai-val">${adj.sudahBerlaluJam.toFixed(1)} jam</div>
+          </div>
+          <div class="adj-item">
+            <div class="ai-label">Sisa waktu fase 8 jam</div>
+            <div class="ai-val">${adj.sisaWaktu8Jam.toFixed(1)} jam</div>
+          </div>
+          <div class="adj-item highlight">
+            <div class="ai-label">Rate adjusted mulai sekarang</div>
+            <div class="ai-val">${fmt(adj.rateAdjusted)} ml/jam</div>
+          </div>
+        </div>
+        <p style="font-size:11.5px; color:#92400e; margin-top:10px; line-height:1.5;">
+          Volume fase 8 jam tetap <strong>${fmt(f8)} ml</strong>, namun harus diberikan
+          dalam sisa <strong>${adj.sisaWaktu8Jam.toFixed(1)} jam</strong> sejak pasien tiba.
+        </p>
+      </div>`;
+  }
+
+  function buildTimeline(jamKejadian, jamDatang) {
+    if (!jamKejadian) return '';
+    const t8  = addHours(jamKejadian, 8);
+    const t24 = addHours(jamKejadian, 24);
+    const datangRow = jamDatang ? `
+          <div class="tl-step">
+            <div class="tl-line-col">
+              <div class="tl-dot" style="background:#ede9fe;color:#7c3aed;border:2px solid #c4b5fd;">🏥</div>
+              <div class="tl-connector"></div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-time">${jamDatang}</div>
+              <div class="tl-desc">Pasien tiba di RS</div>
+              <span class="tl-badge" style="background:#ede9fe;color:#6d28d9;">Mulai hitung rate adjusted</span>
+            </div>
+          </div>` : '';
+
+    return `
+      <div class="timeline-box">
+        <div class="tl-title">🕐 Timeline Target Pemberian Cairan</div>
+        <div class="timeline-steps">
+          <div class="tl-step">
+            <div class="tl-line-col">
+              <div class="tl-dot start">🔥</div>
+              <div class="tl-connector"></div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-time">${jamKejadian}</div>
+              <div class="tl-desc">Waktu Kejadian Luka Bakar</div>
+              <span class="tl-badge red">T-0 · Mulai hitung resusitasi</span>
+            </div>
+          </div>
+          ${datangRow}
+          <div class="tl-step">
+            <div class="tl-line-col">
+              <div class="tl-dot mid">⏱</div>
+              <div class="tl-connector"></div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-time">${t8.str}${t8.nextDay ? ' <span style="font-size:11px;color:#d97706">(+1 hari)</span>' : ''}</div>
+              <div class="tl-desc">Target selesai 50% cairan pertama (8 jam)</div>
+              <span class="tl-badge amber">T+8 Jam · 50% dosis pertama habis</span>
+            </div>
+          </div>
+          <div class="tl-step">
+            <div class="tl-line-col">
+              <div class="tl-dot end">✅</div>
+            </div>
+            <div class="tl-content">
+              <div class="tl-time">${t24.str}${t24.nextDay ? ' <span style="font-size:11px;color:#059669">(+1 hari)</span>' : ''}</div>
+              <div class="tl-desc">Target selesai total cairan 24 jam</div>
+              <span class="tl-badge green">T+24 Jam · Resusitasi selesai</span>
+            </div>
+          </div>
+        </div>
+      </div>`;
+  }
+
+  // ── MAINTENANCE (Holiday-Segar) ──
+  function maintenance24(bb) {
+    let m = 0;
+    if (bb <= 10)       m = bb * 100;
+    else if (bb <= 20)  m = 1000 + (bb - 10) * 50;
+    else                m = 1500 + (bb - 20) * 20;
+    return m;
+  }
+
+  // ── DEWASA ──
+  function hitungDewasa() {
+    hideAlert('d-err'); hideAlert('d-warn');
+
+    let bb         = parseFloat(document.getElementById('d-bb').value);
+    let tbsa       = parseFloat(document.getElementById('d-tbsa').value);
+    let jam        = document.getElementById('d-jam').value;
+    let jamDatang  = document.getElementById('d-jam-datang').value;
+
+    if (isNaN(bb) || isNaN(tbsa)) { showAlert('d-err', '⚠️ Data belum lengkap. Masukkan berat badan dan %TBSA.'); return; }
+    if (bb <= 0)                   { showAlert('d-err', '⚠️ Berat badan tidak valid.'); return; }
+    if (tbsa <= 0 || tbsa > 100)   { showAlert('d-err', '⚠️ %TBSA harus antara 1–100.'); return; }
+    if (tbsa < 10)                 { showAlert('d-warn', 'ℹ️ TBSA < 10% umumnya tidak memerlukan resusitasi agresif. Sesuaikan klinis.'); }
+    if (tbsa > 70)                 { showAlert('d-warn', '⚠️ TBSA > 70%: pertimbangkan konsultasi spesialis luka bakar dan evaluasi ketat.'); }
+    if (jamDatang && !jam)         { showAlert('d-warn', 'ℹ️ Masukkan jam kejadian juga agar penyesuaian ml/jam dapat dihitung.'); }
+
+    let total = 4 * bb * tbsa;
+    let f8    = total / 2;
+    let n16   = total / 2;
+    let r8    = f8 / 8;
+    let r16   = n16 / 16;
+    let r24   = total / 24;
+
+    const adj = calcAdjusted(f8, jam, jamDatang);
+
+    document.getElementById('d-output').innerHTML = `
+      <div class="result-card">
+        <div class="result-header">
+          <div class="icon">✅</div>
+          <h3>Hasil Resusitasi Cairan</h3>
+          <span class="tag">Dewasa</span>
+        </div>
+
+        <div class="total-hero">
+          <div>
+            <div class="th-label">Total Cairan 24 Jam</div>
+            <div class="th-value">${fmt(total)} ml</div>
+            <div class="th-sub">≈ ${fmtL(total)} Liter Ringer Laktat</div>
+          </div>
+          <div class="th-rate">
+            <div class="rate-val">${fmt(r24)} ml/jam</div>
+            <div class="rate-label">Rata-rata 24 jam</div>
+          </div>
+        </div>
+
+        ${buildTimeline(jam, jamDatang)}
+        ${buildAdjBox(adj, f8)}
+
+        <div class="dist-grid">
+          <div class="dist-item" style="${adj && !adj.terlambat ? 'border-color:#f59e0b; background:linear-gradient(135deg,#fffbeb,#fef9ee);' : ''}">
+            <div class="di-label">⏱ 8 Jam Pertama (50%)</div>
+            <div class="di-value">${fmt(f8)} ml</div>
+            <div class="di-sub">≈ ${fmtL(f8)} L RL</div>
+            <div class="di-rate" style="background:var(--sky);color:var(--blue);">${fmt(r8)} ml/jam
+              <span style="font-size:10px;font-weight:500;color:#94a3b8;"> standar (8 jam penuh)</span>
+            </div>
+            ${adj && !adj.terlambat ? `
+            <div style="margin-top:8px;padding:8px 10px;background:#fff7ed;border:1.5px solid #f59e0b;border-radius:8px;">
+              <div style="font-size:10.5px;font-weight:700;color:#92400e;margin-bottom:3px;">⚡ RATE ADJUSTED (dari jam datang)</div>
+              <div style="font-size:19px;font-weight:800;color:#78350f;font-family:'DM Mono',monospace;">${fmt(adj.rateAdjusted)} ml/jam</div>
+              <div style="font-size:11px;color:#b45309;margin-top:2px;">Sisa ${adj.sisaWaktu8Jam.toFixed(1)} jam · Berlaku mulai tiba RS</div>
+            </div>` : ''}
+            ${adj && adj.terlambat ? `
+            <div style="margin-top:8px;padding:8px 10px;background:#fff5f5;border:1.5px solid #dc2626;border-radius:8px;">
+              <div style="font-size:10.5px;font-weight:700;color:#991b1b;">⚠️ 8 JAM SUDAH TERLEWAT</div>
+              <div style="font-size:11px;color:#7f1d1d;margin-top:2px;">Lanjut ke fase 16 jam berikutnya</div>
+            </div>` : ''}
+          </div>
+          <div class="dist-item">
+            <div class="di-label">⏱ 16 Jam Berikutnya (50%)</div>
+            <div class="di-value">${fmt(n16)} ml</div>
+            <div class="di-sub">≈ ${fmtL(n16)} L RL</div>
+            <div class="di-rate">${fmt(r16)} ml/jam</div>
+          </div>
+        </div>
+
+        <div class="clinical-note">
+          <strong>Catatan Klinis:</strong> Waktu 8 jam pertama dihitung sejak waktu kejadian luka bakar, bukan sejak tiba di RS.
+          Monitor output urin (target <strong>0.5–1 ml/kg/jam</strong>). Titrasi cairan sesuai respons hemodinamik.
+        </div>
+      </div>
+    `;
+  }
+
+  function resetDewasa() {
+    document.getElementById('d-bb').value = '';
+    document.getElementById('d-tbsa').value = '';
+    document.getElementById('d-jam').value = '';
+    document.getElementById('d-jam-datang').value = '';
+    hideAlert('d-err'); hideAlert('d-warn');
+    document.getElementById('d-output').innerHTML = `
+      <div class="placeholder">
+        <div class="ph-icon">💧</div>
+        <p>Masukkan <strong>berat badan</strong> dan <strong>%TBSA</strong>, lalu klik <strong>Hitung</strong> untuk melihat hasil resusitasi cairan.</p>
+      </div>`;
+  }
+
+  // ── ANAK ──
+  function hitungAnak() {
+    hideAlert('a-err'); hideAlert('a-warn');
+
+    let bb        = parseFloat(document.getElementById('a-bb').value);
+    let tbsa      = parseFloat(document.getElementById('a-tbsa').value);
+    let usia      = parseFloat(document.getElementById('a-usia').value);
+    let jam       = document.getElementById('a-jam').value;
+    let jamDatang = document.getElementById('a-jam-datang').value;
+
+    if (isNaN(bb) || isNaN(tbsa) || isNaN(usia)) { showAlert('a-err', '⚠️ Data belum lengkap. Masukkan berat badan, %TBSA, dan usia.'); return; }
+    if (bb <= 0)                 { showAlert('a-err', '⚠️ Berat badan tidak valid.'); return; }
+    if (tbsa <= 0 || tbsa > 100) { showAlert('a-err', '⚠️ %TBSA harus antara 1–100.'); return; }
+    if (usia < 0 || usia > 17)   { showAlert('a-err', '⚠️ Usia anak harus antara 0–17 tahun. Gunakan tab Dewasa untuk usia ≥ 18 tahun.'); return; }
+    if (tbsa < 10)               { showAlert('a-warn', 'ℹ️ TBSA < 10% pada anak: evaluasi kebutuhan resusitasi sesuai klinis.'); }
+    if (jamDatang && !jam)       { showAlert('a-warn', 'ℹ️ Masukkan jam kejadian juga agar penyesuaian ml/jam dapat dihitung.'); }
+
+    let resus  = 3 * bb * tbsa;
+    let maint  = maintenance24(bb);
+    let total  = resus + maint;
+
+    let resusF8  = resus / 2;
+    let resusN16 = resus / 2;
+    let maintF8  = maint / 24 * 8;
+    let maintN16 = maint / 24 * 16;
+    let f8       = resusF8 + maintF8;
+    let n16      = resusN16 + maintN16;
+    let r8       = f8 / 8;
+    let r16      = n16 / 16;
+    let r24      = total / 24;
+
+    let m1 = Math.min(bb, 10) * 100;
+    let m2 = bb > 10 ? Math.min(bb - 10, 10) * 50 : 0;
+    let m3 = bb > 20 ? (bb - 20) * 20 : 0;
+
+    const adj = calcAdjusted(f8, jam, jamDatang);
+
+    document.getElementById('a-output').innerHTML = `
+      <div class="result-card">
+        <div class="result-header">
+          <div class="icon">✅</div>
+          <h3>Hasil Resusitasi Cairan</h3>
+          <span class="tag">Anak</span>
+        </div>
+
+        <div class="total-hero">
+          <div>
+            <div class="th-label">Total Cairan 24 Jam</div>
+            <div class="th-value">${fmt(total)} ml</div>
+            <div class="th-sub">Resus ${fmt(resus)} ml + Maintenance ${fmt(maint)} ml</div>
+          </div>
+          <div class="th-rate">
+            <div class="rate-val">${fmt(r24)} ml/jam</div>
+            <div class="rate-label">Rata-rata 24 jam</div>
+          </div>
+        </div>
+
+        ${buildTimeline(jam, jamDatang)}
+        ${buildAdjBox(adj, f8)}
+
+        <div class="maint-box">
+          <div class="mb-title">📊 Rincian Cairan Maintenance (Holiday-Segar)</div>
+          <div class="maint-grid">
+            <div class="maint-item">
+              <div class="mi-label">10 kg pertama</div>
+              <div class="mi-val">${fmt(m1)} ml</div>
+            </div>
+            <div class="maint-item">
+              <div class="mi-label">10 kg kedua</div>
+              <div class="mi-val">${fmt(m2)} ml</div>
+            </div>
+            <div class="maint-item">
+              <div class="mi-label">Sisa BB</div>
+              <div class="mi-val">${fmt(m3)} ml</div>
+            </div>
+            <div class="maint-item">
+              <div class="mi-label">Total Maintenance</div>
+              <div class="mi-val">${fmt(maint)} ml</div>
+            </div>
+            <div class="maint-item">
+              <div class="mi-label">Total Resusitasi</div>
+              <div class="mi-val">${fmt(resus)} ml</div>
+            </div>
+            <div class="maint-item">
+              <div class="mi-label">Maintenance/jam</div>
+              <div class="mi-val">${fmt(maint/24)} ml</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="dist-grid">
+          <div class="dist-item" style="${adj && !adj.terlambat ? 'border-color:#f59e0b; background:linear-gradient(135deg,#fffbeb,#fef9ee);' : ''}">
+            <div class="di-label">⏱ 8 Jam Pertama (50%)</div>
+            <div class="di-value">${fmt(f8)} ml</div>
+            <div class="di-sub">Resus ${fmt(resusF8)} ml + Maint ${fmt(maintF8)} ml</div>
+            <div class="di-rate" style="background:var(--sky);color:var(--blue);">${fmt(r8)} ml/jam
+              <span style="font-size:10px;font-weight:500;color:#94a3b8;"> standar (8 jam penuh)</span>
+            </div>
+            ${adj && !adj.terlambat ? `
+            <div style="margin-top:8px;padding:8px 10px;background:#fff7ed;border:1.5px solid #f59e0b;border-radius:8px;">
+              <div style="font-size:10.5px;font-weight:700;color:#92400e;margin-bottom:3px;">⚡ RATE ADJUSTED (dari jam datang)</div>
+              <div style="font-size:19px;font-weight:800;color:#78350f;font-family:'DM Mono',monospace;">${fmt(adj.rateAdjusted)} ml/jam</div>
+              <div style="font-size:11px;color:#b45309;margin-top:2px;">Sisa ${adj.sisaWaktu8Jam.toFixed(1)} jam · Berlaku mulai tiba RS</div>
+            </div>` : ''}
+            ${adj && adj.terlambat ? `
+            <div style="margin-top:8px;padding:8px 10px;background:#fff5f5;border:1.5px solid #dc2626;border-radius:8px;">
+              <div style="font-size:10.5px;font-weight:700;color:#991b1b;">⚠️ 8 JAM SUDAH TERLEWAT</div>
+              <div style="font-size:11px;color:#7f1d1d;margin-top:2px;">Lanjut ke fase 16 jam berikutnya</div>
+            </div>` : ''}
+          </div>
+          <div class="dist-item">
+            <div class="di-label">⏱ 16 Jam Berikutnya (50%)</div>
+            <div class="di-value">${fmt(n16)} ml</div>
+            <div class="di-sub">Resus ${fmt(resusN16)} ml + Maint ${fmt(maintN16)} ml</div>
+            <div class="di-rate">${fmt(r16)} ml/jam</div>
+          </div>
+        </div>
+
+        <div class="clinical-note">
+          <strong>Catatan Klinis Anak:</strong> Target output urin <strong>1 ml/kg/jam</strong>.
+          Waktu 8 jam pertama dihitung dari waktu kejadian. Gunakan RL untuk resusitasi;
+          pertimbangkan D5 ½NS untuk maintenance jika diperlukan. Evaluasi hemodinamik ketat.
+        </div>
+      </div>
+    `;
+  }
+
+  function resetAnak() {
+    document.getElementById('a-bb').value = '';
+    document.getElementById('a-tbsa').value = '';
+    document.getElementById('a-usia').value = '';
+    document.getElementById('a-jam').value = '';
+    document.getElementById('a-jam-datang').value = '';
+    hideAlert('a-err'); hideAlert('a-warn');
+    document.getElementById('a-output').innerHTML = `
+      <div class="placeholder">
+        <div class="ph-icon">💧</div>
+        <p>Masukkan <strong>berat badan</strong>, <strong>%TBSA</strong>, dan <strong>usia</strong>, lalu klik <strong>Hitung</strong>.</p>
+      </div>`;
+  }
+</script>
+
+</body>
+</html>
